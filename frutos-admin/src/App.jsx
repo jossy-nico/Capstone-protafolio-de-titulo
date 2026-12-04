@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import PrimerIngresoEmpleado from './pages/PrimerIngresoEmpleado.jsx'
 
 import Encabezado from './components/Encabezado.jsx'
 import MenuLateral from './components/MenuLateral.jsx'
@@ -132,18 +133,11 @@ function App() {
         )
       }
 
-      // Solo administradores.
-      if (usuario.tipoUsuario !== 'ADMIN') {
-        throw new Error(
-          'No tienes permisos para ingresar al panel administrativo.'
-        )
-      }
-
-      // Bloqueo de cambio de contraseña pendiente.
-      if (usuario.debeCambiarPassword !== false) {
-        throw new Error(
-          'Debes completar el cambio obligatorio de contraseña antes de ingresar.'
-        )
+      // ADMIN entra al panel; EMPLEADO solo accede al primer cambio de contraseña.
+      const adminValido = usuario.tipoUsuario === 'ADMIN' && usuario.debeCambiarPassword === false
+      const empleadoPrimerIngreso = usuario.tipoUsuario === 'EMPLEADO' && usuario.debeCambiarPassword === true
+      if (!adminValido && !empleadoPrimerIngreso) {
+        throw new Error('No tienes acceso al panel administrativo.')
       }
 
       const duracion =
@@ -510,6 +504,10 @@ function App() {
           </section>
         )
     }
+  }
+
+  if (usuario.tipoUsuario === 'EMPLEADO') {
+    return <PrimerIngresoEmpleado token={token} usuario={usuario} onSalir={cerrarSesion} />
   }
 
   // ==========================================

@@ -570,6 +570,53 @@ public class VentaServiceImpl implements VentaService {
                                 .deleteById(idVenta);
         }
 
+        private void validarDatosInvitado(VentaRequest request) {
+
+                // Los clientes registrados tienen su propio flujo.
+                if (request.getClienteId() != null) {
+                        return;
+                }
+
+                String nombre = request.getNombreInvitado();
+                String apellido = request.getApellidoInvitado();
+                String correo = request.getCorreoInvitado();
+                String telefono = request.getTelefonoInvitado();
+                String direccion = request.getDireccionInvitado();
+
+                if (nombre == null || nombre.trim().length() < 2) {
+                        throw new IllegalArgumentException(
+                                        "El nombre debe tener al menos 2 caracteres.");
+                }
+
+                if (apellido == null || apellido.trim().length() < 2) {
+                        throw new IllegalArgumentException(
+                                        "El apellido debe tener al menos 2 caracteres.");
+                }
+
+                if (correo == null ||
+                                !correo.trim().matches(
+                                                "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+                        throw new IllegalArgumentException(
+                                        "Ingresa un correo electrónico válido.");
+                }
+
+                if (telefono == null ||
+                                !telefono.trim().matches("^9\\d{8}$")) {
+
+                        throw new IllegalArgumentException(
+                                        "El teléfono debe tener 9 dígitos y comenzar con 9.");
+                }
+
+                if (direccion == null ||
+                                direccion.trim().length() < 5 ||
+                                !direccion.trim().matches("(?s).*\\p{L}.*")) {
+
+                        throw new IllegalArgumentException(
+                                        "Ingresa una dirección de entrega válida.");
+                }
+        }
+
         // =========================================================
         // VALIDACIONES PRIVADAS
         // =========================================================
@@ -578,11 +625,14 @@ public class VentaServiceImpl implements VentaService {
                         VentaRequest request) {
 
                 if (request == null) {
-
                         throw new IllegalArgumentException(
                                         "La solicitud de venta no puede ser nula.");
                 }
 
+                // Validar datos del comprador invitado.
+                validarDatosInvitado(request);
+
+                // Validar que existan productos.
                 if (request.getDetalles() == null ||
                                 request.getDetalles().isEmpty()) {
 
@@ -590,8 +640,8 @@ public class VentaServiceImpl implements VentaService {
                                         "La venta debe tener al menos un detalle.");
                 }
 
+                // Validar cada producto solicitado.
                 for (DetalleVentaRequest detalle : request.getDetalles()) {
-
                         validarDetalle(detalle);
                 }
         }

@@ -349,6 +349,47 @@ public class SecurityConfig {
                                                 })
 
                                                 // ==================================
+                                                // FAVORITOS - SOLO CLIENTE TITULAR
+                                                // ==================================
+                                                // Requiere:
+                                                // 1. JWT válido.
+                                                // 2. Rol CLIENTE.
+                                                // 3. Cuenta ACTIVA en PostgreSQL.
+                                                // 4. ID solicitado igual al JWT.
+                                                // ==================================
+
+                                                .requestMatchers(
+                                                                "/api/favoritos/usuario/{idUsuario}/producto/{idProducto}",
+                                                                "/api/favoritos/usuario/{idUsuario}",
+                                                                "/api/favoritos/{idUsuario}/{idProducto}")
+
+                                                .access((authentication, context) -> {
+
+                                                        var autenticacion = authentication.get();
+
+                                                        if (!(autenticacion.getPrincipal() instanceof Jwt jwt)) {
+                                                                return new AuthorizationDecision(false);
+                                                        }
+
+                                                        String idSolicitado = context
+                                                                        .getVariables()
+                                                                        .get("idUsuario");
+
+                                                        CuentaActual cuenta = consultarCuenta(
+                                                                        jwt,
+                                                                        jdbcTemplate);
+
+                                                        boolean permitido = idSolicitado != null
+                                                                        && idSolicitado.equals(jwt.getSubject())
+                                                                        && "CLIENTE".equals(jwt.getClaimAsString("rol"))
+                                                                        && cuenta != null
+                                                                        && "CLIENTE".equals(cuenta.rol())
+                                                                        && "ACTIVO".equals(cuenta.estado());
+
+                                                        return new AuthorizationDecision(permitido);
+                                                })
+
+                                                // ==================================
                                                 // GESTIÓN DE EMPLEADOS
                                                 // SOLO ADMIN ACTIVO Y HABILITADO
                                                 // ==================================

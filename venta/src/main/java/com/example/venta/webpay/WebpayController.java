@@ -93,6 +93,15 @@ public class WebpayController {
 
                         return ResponseEntity.ok(resultado);
 
+                } catch (IllegalArgumentException e) {
+
+                        return ResponseEntity
+                                        .badRequest()
+                                        .body(Map.of(
+                                                        "error",
+                                                        "Los datos de la compra no son válidos. " +
+                                                                        "Revisa la información ingresada."));
+
                 } catch (Exception e) {
 
                         throw new RuntimeException(
@@ -100,6 +109,7 @@ public class WebpayController {
                                                         + e.getMessage(),
                                         e);
                 }
+
         }
 
         /*

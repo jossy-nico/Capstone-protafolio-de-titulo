@@ -471,6 +471,16 @@ public class UsuarioServiceImpl implements UsuarioService {
 
                 validarPasswordNueva(passwordNueva);
 
+                // HU-06: requisitos de complejidad SOLO para EMPLEADO.
+                if (usuario.getTipoUsuario() == TipoUsuario.EMPLEADO
+                                && (!passwordNueva.matches("(?s).*[A-Z].*")
+                                || !passwordNueva.matches("(?s).*[a-z].*")
+                                || !passwordNueva.matches("(?s).*\\d.*")
+                                || !passwordNueva.matches("(?s).*[\\p{P}\\p{S}].*"))) {
+                        throw new IllegalArgumentException(
+                                        "La contraseña del empleado debe contener mayúscula, minúscula, número y carácter especial.");
+                }
+
                 if (!passwordEncoder.matches(
                                 passwordActual,
                                 usuario.getPassword())) {
